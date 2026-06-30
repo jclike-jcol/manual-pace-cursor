@@ -1,6 +1,6 @@
 # Apresentação — Avatar / Cliente Ideal (CloserPace)
 
-**Versão:** 1.1  
+**Versão:** 1.2  
 **Data:** 30/06/2026  
 **Formato:** PowerPoint + preenchimento simultâneo no closerpace.com  
 **Destino posterior:** Claude Cowork/Design ou ChatGPT (estrutura de slides + roteiro)
@@ -85,22 +85,41 @@ E — Empoderamento ← Ponto B define o resultado que o cliente quer manter
 ## 3. O ecossistema CloserPace (mapa rápido)
 
 ```
-/cliente-ideal          → 3 perguntas (gratuito / entrada rápida)
-/avatar-info            → Biblioteca de avatares (Premium)
-/avatar-workshop        → Workshop guiado passo a passo (Premium)
+/cliente-ideal          → redirecciona para /cliente-ideal-gratis (3 perguntas, gratuito)
+/avatar-info            → Biblioteca multi-avatar (Premium / PACEnext)
+/avatar-workshop        → Workshop guiado passo a passo (Premium / PACEnext)
 /client-avatar/:id      → Perfil completo compilado (foto, PDF, PACE, jornada)
 /mensagens-prospeccao   → Mensagens Email/WhatsApp/LinkedIn a partir do avatar
 /avatar-roleplay        → Simular pitch e objeções com IA
 /avatar-comparison      → Comparar 2+ avatares (nichos diferentes)
 ```
 
+### Biblioteca multi-avatar (`/avatar-info`)
+
+Não é um hub «um perfil ou nada». Cada utilizador com acesso vê:
+
+- **Grelha de avatares compilados** — um card por perfil (nome, foto, resumo, data)
+- **Sessões em curso** — retomar workshop interrompido
+- **Criar novo avatar** — sempre com `?new=1` (não sobrescreve os anteriores)
+- **Melhorar** — reabre a sessão desse avatar específico
+- **Comparar** — selecionar 2+ avatares e ir a `/avatar-comparison`
+- **Apagar** — remove avatar + respostas + fotos (RPC `delete_avatar_bundle`)
+
+**Mensagem para a sala:** *«Podes ter tantos clientes ideais quantas audiências ou nichos servires — a arquiteta de interiores pode ter um avatar para particulares, outro para escritórios, outro para restauração, e compará-los lado a lado.»*
+
 ### Qual módulo usar na sessão?
 
 | Situação | URL | Notas |
 |----------|-----|-------|
 | Grupo misto / primeiro contacto com a ferramenta | `https://closerpace.com/cliente-ideal` | 3 perguntas, ~10 min, resultado por email |
-| Mentorandos Premium / PACEnext | `https://closerpace.com/avatar-workshop?new=1` | Workshop completo, ~20–40 min |
+| Mentorandos **Premium** ou **PACEnext** | `https://closerpace.com/avatar-workshop?new=1` | Workshop completo, ~20–40 min |
 | Retomar sessão interrompida | `https://closerpace.com/avatar-info` | Card «Continuar» na sessão em curso |
+
+### Acesso ao workshop — Premium e PACEnext
+
+No código (`useAvatarAccess.ts`, `AvatarWorkshop.tsx`), o workshop completo está disponível quando `user_tier` é **`premium`** ou **`next`** (PACEnext), além de admin e contas de teste.
+
+**Dizer explicitamente aos PACEnext:** *«Isto já está incluído no vosso plano — não é um extra. O acesso completo ao workshop, biblioteca, comparação e role-play é vosso.»*
 
 > **Importante para o facilitador:** ao criar novo avatar, usar sempre `?new=1` para não reutilizar a última sessão por engano.
 
@@ -125,7 +144,8 @@ Legenda em cada bloco:
 **[TU]**
 - Contar uma história curta: vendedor que falava com o perfil errado (ou o teu caso)
 - Apresentar o objectivo da sessão: *«Hoje não vamos só ouvir — vamos construir o avatar juntos, em directo»*
-- Mostrar o URL que vão usar e pedir login antecipado (se Premium)
+- Mostrar o URL que vão usar e pedir login antecipado (Premium / PACEnext)
+- **PACEnext:** confirmar logo que o workshop completo já está incluído no plano deles
 
 **[MENTORANDOS]**
 - Entrar em closerpace.com
@@ -149,12 +169,14 @@ Confirmar que todos estão na página certa antes de avançar.
 - Dar o teu exemplo de negócio + demografia (2 min)
 - Fase PACE: **Prospeção** — «Antes de contactar, preciso de saber quem procurar»
 
-**[MENTORANDOS] — Workshop Premium**
+**[MENTORANDOS] — Workshop Premium / PACEnext**
 
-| Etapa | Pergunta no módulo | Campo |
-|-------|-------------------|-------|
+| Etapa | Pergunta no módulo | Chave workshop* |
+|-------|-------------------|-----------------|
 | 1 | «Para começar, fala-me brevemente sobre o teu negócio ou produto…» | `contexto_negocio` |
 | 2 | «Descreve as características demográficas do teu cliente ideal…» | `demografia_basica` |
+
+\* *Chaves internas (`question_key` nas respostas do workshop). Perfil compilado: `avatar_name`, `avatar_photo_url` em `client_avatars`.*
 
 **[MENTORANDOS] — Versão 3 perguntas**
 
@@ -177,13 +199,13 @@ Pedir a 2 mentorandos: *«Em uma frase, o que vendes e para quem?»*
 - Mostrar como um **nome** muda a forma como pensamos no cliente (*«Não é um empresário — é a Ana, 42 anos, consultora…»*)
 - Se Premium: mencionar geração de **foto por IA** como ferramenta de empatia, não decoração
 
-**[MENTORANDOS] — Workshop Premium**
+**[MENTORANDOS] — Workshop Premium / PACEnext**
 
-| Etapa | Pergunta | Campo |
-|-------|----------|-------|
+| Etapa | Pergunta | Chave workshop* |
+|-------|----------|-----------------|
 | 3 | Valores, interesses e estilo de vida | `valores_interesses` |
-| 4 | Escolher nome para o avatar | `nome_avatar` |
-| 5 | Estilo e características da foto | `estilo_foto` |
+| 4 | Escolher nome para o avatar | `nome_avatar` → compilado como `avatar_name` |
+| 5 | Estilo e características da foto | `estilo_foto` → compilado como `avatar_photo_url` |
 
 **[MENTORANDOS] — Versão 3 perguntas**
 
@@ -203,17 +225,18 @@ Pedir a 2 mentorandos: *«Em uma frase, o que vendes e para quem?»*
 **[TU]**
 - Desenvolver ao vivo o teu Ponto A e Ponto B (este é um momento forte de **demonstração tua**)
 - Ligar à metodologia: cliente compra **saída da dor**, não produto
-- Introduzir framework **CLARA** (opcional, para aprofundamento):
+- Introduzir framework **CLARA** (para aprofundamento quando a resposta é superficial):
   - **C**ontexto — dia típico, papel, ambiente
   - **L**imitações — frustrações, medos, tentativas falhadas
   - **A**mbições — objectivo, sucesso, referências
   - **R**ecursos — investimento, tempo, apoio
   - **A**ção — o que o leva a decidir comprar
+- **Demonstrar ao vivo:** quando a qualidade da resposta fica abaixo de 60%, aparecem **sugestões CLARA inline** (caixa roxa «Perguntas CLARA para Qualificar») — funcionalidade confirmada e activa no workshop
 
-**[MENTORANDOS] — Workshop Premium**
+**[MENTORANDOS] — Workshop Premium / PACEnext**
 
-| Etapa | Pergunta | Campo |
-|-------|----------|-------|
+| Etapa | Pergunta | Chave workshop* |
+|-------|----------|-----------------|
 | 6 | Principais dores e frustrações | `dores_principais` (Ponto A) |
 | 7 | Objectivos e aspirações | `objetivos_aspiracoes` (Ponto B) |
 
@@ -236,12 +259,12 @@ Exercício rápido em voz: *«Qual é a dor número 1 do teu avatar?»* (30 seg 
 - Objeções: listar as 3 mais comuns do teu sector
 - Canais: onde o avatar **consome informação** vs. onde **decide comprar**
 - Gatilhos: emocionais (medo, ambição, pertença) vs. racionais (ROI, tempo, prova social)
-- Mencionar que a IA do CloserPace **avalia a qualidade** de cada resposta e sugere aprofundamento (CLARA)
+- Reforçar **CLARA em acção:** se a resposta for vaga, a IA mostra perguntas CLARA mapeadas à etapa actual (ex.: dores → limitações; objeções → tentativas falhadas). Os mentorandos podem integrar essas pistas na resposta antes de avançar
 
-**[MENTORANDOS] — Workshop Premium**
+**[MENTORANDOS] — Workshop Premium / PACEnext**
 
-| Etapa | Pergunta | Campo |
-|-------|----------|-------|
+| Etapa | Pergunta | Chave workshop* |
+|-------|----------|-----------------|
 | 8 | Objeções e receios antes de comprar | `objecoes_receios` |
 | 9 | Canais de comunicação preferidos | `canais_preferidos` |
 | 10 | Gatilhos emocionais e racionais de compra | `gatilhos_compra` |
@@ -286,6 +309,7 @@ Enquanto compila: tu fazes recap dos 4 blocos anteriores no slide resumo.
   1. Avatar → **Mensagens de Prospeção** (`/mensagens-prospeccao`)
   2. Avatar → **Role-play** (`/avatar-roleplay`) — praticar pitch e objeções
   3. Vários avatares → **Comparação** (`/avatar-comparison`) — nichos distintos
+- **Multi-audiência:** voltar a `/avatar-info` → «Criar novo avatar» (`?new=1`) — cada perfil fica na biblioteca; os anteriores não se perdem. Exemplo: arquiteta de interiores com avatares para particulares, escritórios e restauração; usar «Comparar selecionados» para ver diferenças de dores e canais
 - Desafio final: *«Nas próximas 48h, envia 3 mensagens usando o perfil que criaste hoje»*
 
 **[MENTORANDOS]**
@@ -339,7 +363,8 @@ Cada um diz em 1 frase qual acção vai executar esta semana.
 
 ### Antes da sessão
 
-- [ ] Confirmar plano dos mentorandos (Premium vs. gratuito)
+- [ ] Confirmar plano dos mentorandos (gratuito vs. Premium / **PACEnext**)
+- [ ] **PACEnext:** lembrar no início que o workshop completo já está incluído
 - [ ] Testar login em closerpace.com
 - [ ] Preparar **exemplo teu** de avatar (para demonstração no Bloco 3)
 - [ ] Enviar link antecipado: `/avatar-workshop?new=1` ou `/cliente-ideal`
@@ -349,7 +374,7 @@ Cada um diz em 1 frase qual acção vai executar esta semana.
 
 - [ ] Não avançar slide até confirmar que a maioria preencheu a etapa
 - [ ] Usar temporizador visível (3–5 min por pergunta)
-- [ ] Se a IA pedir «melhorar resposta», explicar que é normal — é qualificação CLARA
+- [ ] Se a IA pedir «melhorar resposta» ou mostrar caixa roxa CLARA: explicar que é qualificação automática (qualidade abaixo de 60%) — **funciona de forma fiável**
 - [ ] Se alguém ficar atrás: pode continuar depois (sessão guarda progresso)
 
 ### Depois da sessão
@@ -431,15 +456,36 @@ Incluir também um roteiro minute-a-minute para sessão de 90 minutos.
 | Recurso | URL interna |
 |---------|-------------|
 | Workshop (novo) | `/avatar-workshop?new=1` |
-| Biblioteca avatares | `/avatar-info` |
+| Biblioteca multi-avatar | `/avatar-info` |
 | Perfil compilado | `/client-avatar/:id` |
-| Cliente Ideal 3 perguntas | `/cliente-ideal` |
+| Cliente Ideal 3 perguntas | `/cliente-ideal` → `/cliente-ideal-gratis` |
 | Mensagens prospeção | `/mensagens-prospeccao` |
 | Role-play | `/avatar-roleplay` |
 | Comparação | `/avatar-comparison` |
 | FAQ | `/avatar-faq` |
 
-**Tier de acesso:** Workshop completo = Premium / PACEnext. Versão 3 perguntas = gratuita (lead magnet).
+**Tier de acesso:** Workshop completo = `user_tier` **`premium`** ou **`next`** (PACEnext), mais admin e contas de teste. Versão 3 perguntas = gratuita (lead magnet).
+
+### Nota para Cursor / manutenção técnica
+
+| Contexto | Nome no código / BD |
+|----------|---------------------|
+| Perguntas do workshop | `question_key` (ex.: `nome_avatar`, `dores_principais`) — constante `AVATAR_QUESTIONS` em `AvatarWorkshop.tsx` |
+| Perfil compilado | `avatar_name`, `avatar_photo_url`, `compiled_data`, `narrative_story` — tabela `client_avatars` |
+| Sugestões CLARA | `claraMapping.ts` — mapa `avatarQuestionKey` → perguntas CLARA; UI quando `analysis.qualidade < 60` |
+
+---
+
+## 11. Verificação no código (30/06/2026)
+
+| Afirmação do documento | Confirmado em |
+|------------------------|---------------|
+| Biblioteca multi-avatar em `/avatar-info` | `AvatarInfo.tsx`, `useAvatarLibrary.ts`, `AvatarCard.tsx` |
+| Criar vários avatares sem perder anteriores | `?new=1` em `AvatarWorkshop.tsx`; grelha + compare em `AvatarInfo.tsx` |
+| PACEnext = acesso Premium ao workshop | `useAvatarAccess.ts` L47: `user_tier === "premium" \|\| user_tier === "next"` |
+| CLARA inline quando resposta superficial | `AvatarWorkshop.tsx` L2106–2129 + `claraMapping.ts` |
+| 10 perguntas do workshop | `AVATAR_QUESTIONS` em `AvatarWorkshop.tsx` |
+| Redirect `/cliente-ideal` | `App.tsx` L487 → `/cliente-ideal-gratis` |
 
 ---
 
