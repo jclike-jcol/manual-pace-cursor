@@ -8,4 +8,5 @@
 =======
 | 2026-08-11 | [2026-08-11.md](2026-08-11.md) | AGP#1 — casa canónica do livro, fecho de sessão |
 | 2026-08-11 | [HANDOFF-AGP1-CASA-CANONICA-LIVRO.md](HANDOFF-AGP1-CASA-CANONICA-LIVRO.md) | **Handoff completo + checklist confirmação agente externo** |
+| 2026-08-11 | [DECISAO-FUTURA-manual-pace-cursor.md](DECISAO-FUTURA-manual-pace-cursor.md) | **Adiado:** manter vs arquivar repo pós-migração do livro |
 >>>>>>> 731a173 (AGP#1: handoff fecho casa canónica + checklist confirmação)
